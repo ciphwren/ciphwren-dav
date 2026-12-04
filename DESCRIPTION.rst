@@ -6,5 +6,5 @@ to an Etebase server for use with desktop CalDAV and CardDAV clients.
 This is essentially a compatibility layer between Etebase and DAV clients.
 It's an independent fork of `etesync-dav <https://github.com/etesync/etesync-dav>`_.
 
-| Source code: https://github.com/nikossvnk/ciphwren-dav
-| README: https://github.com/nikossvnk/ciphwren-dav/blob/master/README.md
+| Source code: https://github.com/ciphwren/ciphwren-dav
+| README: https://github.com/ciphwren/ciphwren-dav/blob/master/README.md

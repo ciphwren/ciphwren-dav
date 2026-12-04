@@ -27,7 +27,7 @@ Misc variables:
     __url__
     __description__
 
-Refer to the `documentation <https://github.com/nikossvnk/ciphwren-dav/>`_
+Refer to the `documentation <https://github.com/ciphwren/ciphwren-dav/>`_
 for details on the use of this package.
 
 """
@@ -37,5 +37,5 @@ __version__ = "0.35.1"
 __license__ = "GPL-3.0-only"
 __author__ = "Tom Hacohen"
 __author_email__ = "tom@stosb.com"
-__url__ = "https://github.com/nikossvnk/ciphwren-dav"
+__url__ = "https://github.com/ciphwren/ciphwren-dav"
 __description__ = "Ciphwren DAV: a CalDAV and CardDAV frontend for Etebase (EteSync 2.0) accounts"

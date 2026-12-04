@@ -10,7 +10,7 @@
 > changes of this fork follow it. Like the original, it's licensed under the [GPL-3.0](./LICENSE) license.
 
 Ciphwren DAV is a CalDAV and CardDAV adapter for Etebase (EteSync 2.0) accounts, e.g. on
-[Ciphwren Server](https://github.com/nikossvnk/ciphwren-server).
+[Ciphwren Server](https://github.com/ciphwren/ciphwren-server).
 
 This package provides a local CalDAV and CardDAV server that acts as an EteSync compatibility layer (adapter).
 It's meant for letting desktop CalDAV and CardDAV clients such as Thunderbird, Outlook and Apple Contacts connect with EteSync.
@@ -19,7 +19,7 @@ If all you want is to access your data from a computer, you are probably better 
 
 # Installation
 
-The easiest way to start using ciphwren-dav is by getting one of the pre-built binaries from the [releases page](https://github.com/nikossvnk/ciphwren-dav/releases).
+The easiest way to start using ciphwren-dav is by getting one of the pre-built binaries from the [releases page](https://github.com/ciphwren/ciphwren-dav/releases).
 
 These binaries are self-contained and can be run as-is, though they do not start automatically on boot. You'd need to either start them manually, or set up [autostart based on your OS](#autostart-on-system-boot).
 
@@ -161,7 +161,7 @@ This methods are not as easy as the pre-built binaries method above, but are als
 
 Run one time initial setup to persist the required configuration into a docker volume. Check out the configuration section for more information.
 
-    docker build -t ciphwren-dav https://github.com/nikossvnk/ciphwren-dav.git
+    docker build -t ciphwren-dav https://github.com/ciphwren/ciphwren-dav.git
     docker run -it --rm -v ciphwren-dav:/data ciphwren-dav manage add USERNAME
 
 Run ciphwren-dav in a background docker container with configuration from previous step. This will (re)start the container on boot and after crashes.
@@ -174,7 +174,7 @@ After this, refer to the [Setting up clients](#setting-up-clients) section and s
 
 To update it, build the image again (as above), then remove the container and run it again:
 
-    docker build -t ciphwren-dav https://github.com/nikossvnk/ciphwren-dav.git
+    docker build -t ciphwren-dav https://github.com/ciphwren/ciphwren-dav.git
 
 ## Arch Linux
 
