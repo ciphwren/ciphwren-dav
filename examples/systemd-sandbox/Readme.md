@@ -14,7 +14,7 @@ To use ciphwren-dav via this unit you need to:
 ### How should I generate the credential files and Radicale configuration?
 
 Create your local user with [management UI](http://localhost:37358) as described in the
-[readme](https://github.com/nikossvnk/ciphwren-dav/blob/master/README.md#configuration-and-running)
+[readme](https://github.com/ciphwren/ciphwren-dav/blob/master/README.md#configuration-and-running)
 
 ### How can I install this unit?
 Symlink it to `/etc/systemd/system/ciphwren-dav@.service`

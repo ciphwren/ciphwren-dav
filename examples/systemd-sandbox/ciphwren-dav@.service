@@ -19,7 +19,7 @@
 # Don't use the forking mode and the --daemon flag or logs go to /dev/null.
 [Unit]
 Description=Ciphwren DAV, CalDAV and CardDAV front-end/proxy for %i
-Documentation=https://github.com/nikossvnk/ciphwren-dav
+Documentation=https://github.com/ciphwren/ciphwren-dav
 After=network-online.target
 
 [Service]
