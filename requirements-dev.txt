@@ -18,7 +18,7 @@ pyproject-hooks==1.1.0
     #   pip-tools
 ruff==0.6.3
     # via -r requirements.in/development.txt
-wheel==0.44.0
+wheel==0.48.0
     # via pip-tools
 
 # The following packages are considered to be unsafe in a requirements file:
