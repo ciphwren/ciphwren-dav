@@ -9,13 +9,15 @@
 > Etebase in any way. The history of the original project is kept as it is, with its authors, and the
 > changes of this fork follow it. Like the original, it's licensed under the [GPL-3.0](./LICENSE) license.
 
-Ciphwren DAV is a CalDAV and CardDAV adapter for Etebase (EteSync 2.0) accounts, e.g. on
+Ciphwren DAV is a CalDAV and CardDAV adapter for Etebase (EteSync 2.0) accounts: on the hosted
+[Ciphwren](https://www.ciphwren.com/) service (the default), or on your own server, e.g.
 [Ciphwren Server](https://github.com/ciphwren/ciphwren-server).
 
 This package provides a local CalDAV and CardDAV server that acts as an EteSync compatibility layer (adapter).
 It's meant for letting desktop CalDAV and CardDAV clients such as Thunderbird, Outlook and Apple Contacts connect with EteSync.
 
-If all you want is to access your data from a computer, you are probably better off using the Ciphwren Web app.
+If all you want is to access your data from a computer, you are probably better off using
+[Ciphwren Web](https://web.ciphwren.com/).
 
 # Installation
 
@@ -28,7 +30,7 @@ For Linux users there's a [short installation guide](https://github.com/etesync/
 # Configuration and running
 
 1. Run `ciphwren-dav` and open the management UI in your browser: http://localhost:37358/
-2. Add your EteSync user through the web UI.
+2. Add your Ciphwren (Etebase) account through the web UI.
 3. Copy the DAV specific password by click the "Copy Password" button next to your newly added username.
 
 For advanced usage and CLI instructions please refer to [the advanced usage section](#advanced-usage).
@@ -230,9 +232,12 @@ Please note that you'll have to run `source venv/bin/activate` every time you'd 
 
 You need to first add a user using `./ciphwren-dav manage`, for example:
 
-`./ciphwren-dav manage add --server-url https://etebase.example.com/ USERNAME`
+`./ciphwren-dav manage add USERNAME`
 
-*Substitute `USERNAME` with your account's username, and the URL with the URL of your server.*
+*Substitute `USERNAME` with your account's username.* This uses the Ciphwren server
+(`https://api.ciphwren.com/`). To use your own server, add `--server-url`, e.g.
+`./ciphwren-dav manage add --server-url https://etebase.example.com/ USERNAME`
+(see [Self-hosting](#self-hosting)). No account yet? [Sign up](https://app.ciphwren.com/signup).
 
 and then run the server:
 `./ciphwren-dav`
@@ -241,10 +246,15 @@ and then run the server:
 
 ## Self-hosting
 
-There is no default server: enter your server's URL when adding your account (`--server-url`, or
-the "Server URL" field of the web UI). Alternatively, you can set the default URL to be used by
-setting the `CIPHWREN_URL` environment variable to the URL of your server when running
-ciphwren-dav. (`ETESYNC_URL`, its name before the rename, still works.)
+By default accounts are added on the Ciphwren server, `https://api.ciphwren.com/`. If you run your own
+Etebase server, enter its URL when adding your account: `--server-url`, or the "Server URL" field under
+"Advanced settings" in the web UI. Alternatively, you can set the default URL to be used by setting the
+`CIPHWREN_URL` environment variable to the URL of your server when running ciphwren-dav. (`ETESYNC_URL`,
+its name before the rename, still works.) Legacy EteSync 1.0 accounts (`--legacy`) always need the
+server URL, with `--server-url` or `CIPHWREN_URL`.
+
+See the [FAQ](https://www.ciphwren.com/faq) and [self-hosting](https://www.ciphwren.com/self-host) pages
+of the Ciphwren website for more.
 
 ## Using a proxy
 

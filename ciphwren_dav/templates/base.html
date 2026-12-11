@@ -239,6 +239,15 @@ a:hover {
   text-decoration: underline;
 }
 
+/* Footer */
+.footer {
+  margin-top: 3rem;
+  padding: 1rem 0;
+  border-top: 1px solid #dee2e6;
+  color: #6c757d;
+  font-size: 0.875rem;
+}
+
 /* Utils */
 .d-flex {
   display: -ms-flexbox !important;
@@ -317,5 +326,12 @@ a:hover {
     {% block content %}
     {% endblock content %}
   </div>
+  <footer class="footer">
+    <div class="container">
+      <a href="{{ website_url }}" target="_blank" rel="noopener noreferrer">Ciphwren website</a>
+      &middot; <a href="{{ faq_url }}" target="_blank" rel="noopener noreferrer">FAQ</a>
+      &middot; <a href="{{ source_code_url }}" target="_blank" rel="noopener noreferrer">Source code</a>
+    </div>
+  </footer>
   {% endblock body %}
 </body>

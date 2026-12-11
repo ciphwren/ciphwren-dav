@@ -72,12 +72,23 @@
     </div>
     {{ form.login_password }}
   </div>
-  <div class="form-group">
-    <div>
-      {{ form.server_url.label }}
+  <p>
+    {% if custom_server_url %}
+    Uses {{ custom_server_url }} unless you set another server under Advanced settings.
+    {% else %}
+    Uses the Ciphwren server unless you set your own under Advanced settings.
+    No account yet? <a href="{{ signup_url }}" target="_blank" rel="noopener noreferrer">Sign up</a>.
+    {% endif %}
+  </p>
+  <details class="form-group"{% if form.server_url.data or form.server_url.errors %} open{% endif %}>
+    <summary>Advanced settings</summary>
+    <div class="form-group">
+      <div>
+        {{ form.server_url.label }}
+      </div>
+      {{ form.server_url }}
     </div>
-    {{ form.server_url }}
-  </div>
+  </details>
   {{ form.csrf_token }}
   {% if errors %}
     <div class="alert alert-danger">

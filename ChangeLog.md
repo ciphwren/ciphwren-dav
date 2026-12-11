@@ -1,9 +1,10 @@
 # Changelog
 
 ## Unreleased
-* Remove the default server (EteSync's hosted service): give the server with `manage add --server-url`, in the
-  web UI's "Server URL" field, or with `CIPHWREN_URL`. Accounts saved by very old versions without a server URL
-  have to be added again.
+* New accounts use the Ciphwren server (`https://api.ciphwren.com/`) by default. To use your own server, give it
+  with `manage add --server-url`, in the web UI's "Server URL" field under "Advanced settings", or with
+  `CIPHWREN_URL`. Legacy EteSync 1.0 accounts still need a server URL. Accounts saved by very old versions without
+  a server URL have to be added again. The web UI links the Ciphwren website, FAQ and source code.
 * Use our etebase-py fork, `ciphwren-etebase` 0.33.0 (still imported as `etebase`), instead of EteSync's
   `etebase`: it fixes content with duplicate chunks. It isn't on PyPI: `requirements.txt` takes its wheels from
   its GitHub release. Uninstall `etebase` from an existing virtualenv first, as both provide the `etebase` module.

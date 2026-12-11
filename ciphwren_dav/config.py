@@ -46,8 +46,18 @@ SERVER_HOSTS = env("SERVER_HOSTS", DEFAULT_HOSTS)
 LEGACY_CONFIG_DIR = env("CONFIG_DIR", user_config_dir("etesync-dav", "etesync"))
 DATA_DIR = _data_dir()
 
-# There is no built-in server: without CIPHWREN_URL, the server is given when adding an account
-DEFAULT_SERVER_URL = env("URL")
+# The hosted Ciphwren service, and its pages linked from the web UI
+HOSTED_SERVER_URL = "https://api.ciphwren.com/"
+WEBSITE_URL = "https://www.ciphwren.com/"
+FAQ_URL = WEBSITE_URL + "faq"
+SIGNUP_URL = "https://app.ciphwren.com/signup"
+WEB_APP_URL = "https://web.ciphwren.com/"
+SOURCE_CODE_URL = "https://github.com/ciphwren/ciphwren-dav"
+
+# The server of new accounts unless one is given when adding them: CIPHWREN_URL, or the hosted service.
+# Legacy EteSync 1.0 accounts can't use the hosted service, so they need CIPHWREN_URL or a server URL.
+CUSTOM_SERVER_URL = env("URL")
+DEFAULT_SERVER_URL = CUSTOM_SERVER_URL or HOSTED_SERVER_URL
 DATABASE_FILE = env("DATABASE_FILE", os.path.join(DATA_DIR, "etesync_data.db"))
 ETEBASE_DATABASE_FILE = os.environ.get("ETEBASE_DATABASE_FILE", os.path.join(DATA_DIR, "etebase_data.db"))
 
