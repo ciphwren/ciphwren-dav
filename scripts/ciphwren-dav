@@ -8,7 +8,8 @@ import radicale
 from ciphwren_dav import radicale_main
 
 from ciphwren_dav.manage import Manager
-from ciphwren_dav.config import DATA_DIR, DEFAULT_SERVER_URL, SERVER_HOSTS, HTPASSWD_FILE, SSL_KEY_FILE, SSL_CERT_FILE, env
+from ciphwren_dav.config import (DATA_DIR, CUSTOM_SERVER_URL, DEFAULT_SERVER_URL, HOSTED_SERVER_URL, SERVER_HOSTS,
+                                  HTPASSWD_FILE, SSL_KEY_FILE, SSL_CERT_FILE, env)
 from ciphwren_dav.mac_helpers import has_ssl
 
 logger = logging.getLogger('ciphwren-dav')
@@ -32,8 +33,9 @@ def manage(args):
                         nargs='?',
                         help="The username of the Etebase account")
     parser.add_argument("--server-url",
-                        help="The URL of your server (default: the CIPHWREN_URL environment variable; one of the " +
-                             "two is required to add a user)")
+                        help="The URL of your own server (default: the CIPHWREN_URL environment variable, or else " +
+                             "the Ciphwren server {}; legacy accounts need one of the first two)".format(
+                                 HOSTED_SERVER_URL))
     parser.add_argument('--legacy', default=False, action='store_true',
                         help="Use the legacy EteSync backend")
     parser.add_argument("--password",
@@ -48,12 +50,12 @@ def manage(args):
         exists = manager.validate_username(args.username)
         if exists:
             raise RuntimeError("User already exists. Delete first if you'd like to override settings.")
-        server_url = args.server_url or DEFAULT_SERVER_URL
-        if not server_url:
-            raise RuntimeError("Please give the URL of your server with --server-url or the CIPHWREN_URL "
-                               "environment variable.")
-
         if args.legacy:
+            # The hosted service is an Etebase server, not an EteSync 1.0 one
+            server_url = args.server_url or CUSTOM_SERVER_URL
+            if not server_url:
+                raise RuntimeError("Please give the URL of your EteSync server with --server-url or the "
+                                   "CIPHWREN_URL environment variable.")
             login_password = (getattr(args, 'login_password') or
                               getpass.getpass(prompt="Please enter the EteSync login password: "))
             encryption_password = (getattr(args, 'encryption_password') or
@@ -62,6 +64,8 @@ def manage(args):
             print_credentials(args.username, manager.add(args.username, login_password, encryption_password,
                                                                 server_url))
         else:
+            server_url = args.server_url or DEFAULT_SERVER_URL
+
             if getattr(args, 'login_password') or getattr(args, 'encryption_password'):
                 raise RuntimeError("--encryption-password and --login-password are only valid in legacy mode!")
 

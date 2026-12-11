@@ -24,7 +24,16 @@ from flask_wtf.csrf import CSRFProtect
 from wtforms import PasswordField, StringField, URLField
 from wtforms.validators import DataRequired, Optional, url
 
-from ciphwren_dav.config import DEFAULT_SERVER_URL, LISTEN_ADDRESS, env
+from ciphwren_dav.config import (
+    CUSTOM_SERVER_URL,
+    DEFAULT_SERVER_URL,
+    FAQ_URL,
+    LISTEN_ADDRESS,
+    SIGNUP_URL,
+    SOURCE_CODE_URL,
+    WEBSITE_URL,
+    env,
+)
 from ciphwren_dav.local_cache import Etebase
 from ciphwren_dav.mac_helpers import generate_cert, has_ssl, needs_ssl, trust_cert
 from ciphwren_dav.manage import Manager
@@ -70,7 +79,14 @@ CSRFProtect(app)
 def inject_user():
     import ciphwren_dav
 
-    return dict(version=ciphwren_dav.__version__)
+    return dict(
+        version=ciphwren_dav.__version__,
+        website_url=WEBSITE_URL,
+        faq_url=FAQ_URL,
+        signup_url=SIGNUP_URL,
+        source_code_url=SOURCE_CODE_URL,
+        custom_server_url=CUSTOM_SERVER_URL,
+    )
 
 
 def login_user(username):
@@ -244,7 +260,7 @@ def add_user_legacy():
     form = AddUserLegacyForm(request.form)
     if form.validate_on_submit():
         try:
-            server_url = form.server_url.data or DEFAULT_SERVER_URL
+            server_url = form.server_url.data or CUSTOM_SERVER_URL
             manager.add(form.username.data, form.login_password.data, form.encryption_password.data, server_url)
             return redirect(url_for("account_list"))
         except api.exceptions.IntegrityException:
@@ -272,20 +288,24 @@ class UsernameForm(FlaskForm):
 
 
 class LoginForm(UsernameForm):
-    # Required, unless CIPHWREN_URL gives a default
-    server_url = URLField(
-        "Server URL (Leave Empty for {})".format(DEFAULT_SERVER_URL) if DEFAULT_SERVER_URL else "Server URL",
-        validators=[Optional() if DEFAULT_SERVER_URL else DataRequired(), url(require_tld=False)],
-    )
     login_password = PasswordField("Account Password", validators=[DataRequired()])
 
 
 class AddUserForm(LoginForm):
-    pass
+    # Under "Advanced settings": empty for CIPHWREN_URL or else the hosted service
+    server_url = URLField(
+        "Server URL (leave empty for {})".format(DEFAULT_SERVER_URL if CUSTOM_SERVER_URL else "the Ciphwren server"),
+        validators=[Optional(), url(require_tld=False)],
+    )
 
 
 class AddUserLegacyForm(LoginForm):
     encryption_password = PasswordField("Encryption Password", validators=[DataRequired()])
+    # The hosted service is an Etebase server, so an EteSync 1.0 server is required unless CIPHWREN_URL gives one
+    server_url = URLField(
+        "Server URL (leave empty for {})".format(CUSTOM_SERVER_URL) if CUSTOM_SERVER_URL else "Server URL",
+        validators=[Optional() if CUSTOM_SERVER_URL else DataRequired(), url(require_tld=False)],
+    )
 
 
 def run(debug=False):

@@ -106,9 +106,26 @@ class TestCalDAV(unittest.TestCase):
         script = os.path.join(os.path.dirname(__file__), "..", "scripts", "ciphwren-dav")
         return subprocess.run([sys.executable, script, "manage", *args], env=env, capture_output=True, text=True)
 
-    def test_add_needs_a_server_url(self):
+    def test_default_server(self):
+        code = "from ciphwren_dav import config; print(config.DEFAULT_SERVER_URL)"
+        env = {k: v for k, v in os.environ.items() if k not in ("CIPHWREN_URL", "ETESYNC_URL")}
+        for extra_env, expected in (({}, "https://api.ciphwren.com/"), ({"CIPHWREN_URL": SERVER_URL}, SERVER_URL)):
+            with tempfile.TemporaryDirectory() as data_dir:
+                proc = subprocess.run(
+                    [sys.executable, "-c", code],
+                    env=dict(env, CIPHWREN_DATA_DIR=data_dir, **extra_env),
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                self.assertEqual(proc.stdout.strip(), expected)
+
+    def test_add_legacy_needs_a_server_url(self):
+        # The hosted server is an Etebase one, so it isn't the default of EteSync 1.0 accounts
         with tempfile.TemporaryDirectory() as data_dir:
-            proc = self._manage(data_dir, "add", self.username, "--password", self.password)
+            proc = self._manage(
+                data_dir, "add", self.username, "--legacy", "--login-password", "x", "--encryption-password", "y"
+            )
             self.assertNotEqual(proc.returncode, 0)
             self.assertIn("--server-url or the CIPHWREN_URL", proc.stdout + proc.stderr)
             self.assertEqual(self._manage(data_dir, "list").stdout.split(), [])
