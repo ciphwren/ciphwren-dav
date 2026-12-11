@@ -1,17 +1,20 @@
 # Changelog
 
-## Unreleased
+## Version 0.37.0
+First release of Ciphwren DAV, the fork of EteSync DAV (EteSync's last release was 0.36.0).
 * New accounts use the Ciphwren server (`https://api.ciphwren.com/`) by default. To use your own server, give it
   with `manage add --server-url`, in the web UI's "Server URL" field under "Advanced settings", or with
   `CIPHWREN_URL`. Legacy EteSync 1.0 accounts still need a server URL. Accounts saved by very old versions without
   a server URL have to be added again. The web UI links the Ciphwren website, FAQ and source code.
-* Use our etebase-py fork, `ciphwren-etebase` 0.33.0 (still imported as `etebase`), instead of EteSync's
+* Use our etebase-py fork, `ciphwren-etebase` 0.33.1 (still imported as `etebase`), instead of EteSync's
   `etebase`: it fixes content with duplicate chunks. It isn't on PyPI: `requirements.txt` takes its wheels from
   its GitHub release. Uninstall `etebase` from an existing virtualenv first, as both provide the `etebase` module.
 * Use Radicale 3.9 (from 3.2), which makes ciphwren-dav work on Python 3.14: Radicale 3.2 doesn't start on it.
   Radicale now uses libpass instead of passlib; both install the `passlib` module, so in an existing virtualenv
   don't uninstall `passlib` after installing (or reinstall `libpass` if you did).
 * Renamed to Ciphwren DAV: the command is `ciphwren-dav`, the Python package `ciphwren_dav`, and the environment variables `CIPHWREN_…` (the `ETESYNC_…` ones are still read). The data of an earlier version is moved from `etesync-dav` to `ciphwren-dav` the first time it starts.
+* Fix compatibility with Radicale >= 3.5.1 and >= 3.5.9.
+* Fix high CPU usage in the select() event loop.
 
 ## Version 0.35.1
 * Bump to rebuild binaries.
