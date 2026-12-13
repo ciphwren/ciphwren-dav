@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # Naming check: no links to EteSync's hosted services (etesync.com, etebase.com and subdomains).
 # EteSync is allowed only as attribution (copyright, the README fork notice, github.com/etesync links,
 # changelog history). Deliberate exceptions go in .names-allow as `path:regex` lines (# comments).
