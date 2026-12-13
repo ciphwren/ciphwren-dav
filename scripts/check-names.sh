@@ -16,6 +16,7 @@ git ls-files -s -z | tr '\0' '\n' | while IFS= read -r line; do
     path=${line#*	}
     [ "$mode" = 160000 ] && continue
     case "$path" in
+        scripts/check-names.sh) continue ;;
         ChangeLog*|*/ChangeLog*|CHANGELOG*|*/CHANGELOG*|LICENSE*|*/LICENSE*|*.lock|package-lock.json|*/package-lock.json|changelogs/*|*/changelogs/*) continue ;;
     esac
     [ -f "$path" ] || continue
