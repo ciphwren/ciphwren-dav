@@ -1,0 +1,2 @@
+# Deliberate exceptions to scripts/check-names.sh, one `path:regex` per line.
+# Prefer fixing a hit over adding it here.
