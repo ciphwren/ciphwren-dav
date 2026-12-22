@@ -9,6 +9,7 @@ from radicale.storage import (
 )
 
 from ..local_cache.models import HrefMapper
+from . import sync_token
 
 
 class MetaMapping:
@@ -186,16 +187,14 @@ class Collection(BaseCollection):
         delta update. If sync token is missing, all items are returned.
         ValueError is raised for invalid or old tokens.
         """
-        token_prefix = "http://radicale.org/ns/sync/"
-        token = None  # XXX "{}{}".format(token_prefix, self.etag.strip('"'))
-        if old_token is not None and old_token.startswith(token_prefix):
-            old_token = old_token[len(token_prefix) :]
-
-        # FIXME: actually implement filtering by token
-        return token, self._list()
+        return sync_token.sync(self.path, self._list_etags(), old_token)
 
     def _list(self):
         """List collection items."""
+        return (href for href, _ in self._list_etags())
+
+    def _list_etags(self):
+        """List the href and etag of every collection item."""
         if self.is_fake:
             return
 
@@ -208,9 +207,7 @@ class Collection(BaseCollection):
                 href_mapper = HrefMapper(content=item.cache_item, href=href)
                 href_mapper.save(force_insert=True)
 
-            href = href_mapper.href
-
-            yield href
+            yield href_mapper.href, item.etag
 
     def get_multi(self, hrefs):
         """Fetch multiple items.

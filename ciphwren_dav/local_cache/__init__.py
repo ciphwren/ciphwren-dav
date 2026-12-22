@@ -328,24 +328,31 @@ class Item:
         self.item_mgr = item_mgr
         self.cache_item = cache_item
         self.item = item_mgr.cache_load(cache_item.eb_item)
+        # Decrypted on first use, then kept: reading them decrypts every time
+        self._meta = None
+        self._content = None
 
     @property
     def uid(self):
         return self.meta["name"]
 
-    # FIXME: cache
     @property
     def meta(self):
-        return self.item.meta
+        if self._meta is None:
+            self._meta = self.item.meta
+        # A copy, so changing it doesn't change the item without the setter
+        return dict(self._meta)
 
     @meta.setter
     def meta(self, meta):
         self.item.meta = meta
+        self._meta = dict(meta)
 
-    # FIXME: cache
     @property
     def content(self):
-        return self.item.content.decode()
+        if self._content is None:
+            self._content = self.item.content.decode()
+        return self._content
 
     @property
     def etag(self):
@@ -354,6 +361,7 @@ class Item:
     @content.setter
     def content(self, content):
         self.item.content = content.encode()
+        self._content = content
 
     def delete(self):
         self.item.delete()

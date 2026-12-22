@@ -31,6 +31,10 @@ CALENDAR_QUERY_BODY = (
     '<d:prop><d:getetag/><c:calendar-data/></d:prop><c:filter><c:comp-filter name="VCALENDAR"/></c:filter>'
     "</c:calendar-query>"
 )
+SYNC_COLLECTION_BODY = (
+    '<?xml version="1.0"?><d:sync-collection xmlns:d="DAV:"><d:sync-token>{}</d:sync-token>'
+    "<d:sync-level>1</d:sync-level><d:prop><d:getetag/></d:prop></d:sync-collection>"
+)
 
 
 def make_event(uid):
@@ -170,6 +174,55 @@ class TestCalDAV(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 207, response.text)
         return re.findall(r"BEGIN:VCALENDAR.*?END:VCALENDAR", response.text, re.S)
+
+    def _sync_collection(self, token=""):
+        """A sync-collection REPORT: returns the response, the new token and {href name: status code}."""
+        response = requests.request(
+            "REPORT",
+            f"{DAV_URL}/{self.username}/{self.col_uid}/",
+            auth=self.dav_auth,
+            headers=PROPFIND_HEADERS,
+            data=SYNC_COLLECTION_BODY.format(token),
+        )
+        new_token = re.search(r"<(?:\w+:)?sync-token>([^<]*)</", response.text)
+        changes = {}
+        for entry in re.findall(r"<(?:\w+:)?response>(.*?)</(?:\w+:)?response>", response.text, re.S):
+            href = re.search(r"<(?:\w+:)?href>([^<]*)</", entry).group(1)
+            status = re.search(r"HTTP/1\.\d (\d+)", entry).group(1)
+            changes[href.rstrip("/").rsplit("/", 1)[-1]] = int(status)
+        return response, new_token.group(1) if new_token else None, changes
+
+    def test_sync_collection_returns_only_changes(self):
+        self._discover()
+        response, token, everything = self._sync_collection()
+        self.assertEqual(response.status_code, 207, response.text)
+        self.assertTrue(token, response.text)
+
+        response, same_token, changes = self._sync_collection(token)
+        self.assertEqual((same_token, changes), (token, {}))
+
+        uid = "sync-" + uuid.uuid4().hex
+        href = f"{uid}.ics"
+        self.assertNotIn(href, everything)
+        response = requests.put(
+            f"{DAV_URL}/{self.username}/{self.col_uid}/{href}",
+            data=make_event(uid),
+            auth=self.dav_auth,
+            headers={"Content-Type": "text/calendar"},
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+        response, added_token, changes = self._sync_collection(token)
+        self.assertEqual(changes, {href: 200})
+        self.assertNotEqual(added_token, token)
+
+        response = requests.delete(f"{DAV_URL}/{self.username}/{self.col_uid}/{href}", auth=self.dav_auth)
+        self.assertIn(response.status_code, (200, 204), response.text)
+        response, _, changes = self._sync_collection(added_token)
+        self.assertEqual(changes, {href: 404})
+
+        # A token ciphwren-dav doesn't know makes the client sync everything again
+        response, _, _ = self._sync_collection("http://radicale.org/ns/sync/" + "0" * 64)
+        self.assertEqual(response.status_code, 403, response.text)
 
     def test_event_from_client_reaches_server(self):
         self._discover()
