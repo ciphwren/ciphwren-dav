@@ -25,10 +25,10 @@
   width: 51px;
   height: 51px;
   margin: 6px;
-  border: 6px solid #fff;
+  border: 6px solid var(--cw-teal);
   border-radius: 50%;
   animation: lds-ring 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
-  border-color: #777 transparent transparent transparent;
+  border-color: var(--cw-teal) transparent transparent transparent;
 }
 .lds-ring div:nth-child(1) {
   animation-delay: -0.45s;
@@ -89,7 +89,6 @@
       {{ form.server_url }}
     </div>
   </details>
-  {{ form.csrf_token }}
   {% if errors %}
     <div class="alert alert-danger">
       {{ errors }}
@@ -100,5 +99,5 @@
 <div id="loading_indicator" class="hidden">
   <div class="lds-ring"><div></div><div></div><div></div><div></div></div>
   <p>Deriving encryption keys, please wait&hellip;</p>
-</p>
+</div>
 {% endblock content %}

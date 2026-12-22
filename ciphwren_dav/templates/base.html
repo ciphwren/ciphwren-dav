@@ -2,7 +2,40 @@
 <head>
   <title>Ciphwren DAV Management</title>
   {% block head %}
+  <meta name="color-scheme" content="light dark">
   <style>
+/* Ciphwren brand colors (brand guidelines §3, same as ciphwren-web and ciphwren-desktop) */
+:root {
+  --cw-navy: #0B1F33;
+  --cw-teal: #0E7C86;
+  --cw-teal-dark: #0A626A;
+  --cw-cyan: #13C2C2;
+  --cw-ink: #081726;
+  --cw-muted: #617889;
+  --cw-border: #D9E8EB;
+  --cw-surface: #F6FAFB;
+  --cw-error: #B93843;
+  --cw-error-dark: #962D36;
+  --cw-bg: #FFFFFF;
+  --cw-text: var(--cw-ink);
+  --cw-link: var(--cw-teal);
+  --cw-input-bg: #FFFFFF;
+  --cw-error-bg: #FBEDEE;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cw-bg: var(--cw-navy);
+    --cw-text: #F6FAFB;
+    --cw-muted: #A9BDCB;
+    --cw-border: #163A50;
+    --cw-surface: #102A3F;
+    --cw-link: var(--cw-cyan);
+    --cw-input-bg: #102A3F;
+    --cw-error-bg: #3A1D27;
+  }
+}
+
 body{
   margin: 0;
 }
@@ -29,9 +62,9 @@ body {
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.5;
-  color: #212529;
+  color: var(--cw-text);
   text-align: left;
-  background-color: #fff;
+  background-color: var(--cw-bg);
 }
 
 /* Container */
@@ -69,10 +102,60 @@ body {
 
 /* Page Header */
 .page-header {
-  padding: 30px 15px;
-  background-color: #FFC107;
-  border-bottom: 0;
+  padding: 20px 15px;
+  background-color: var(--cw-navy);
+  color: #FFFFFF;
+  border-bottom: 3px solid var(--cw-teal);
   margin-bottom: 2rem;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.page-header h1 small {
+  font-size: 0.6em;
+  font-weight: 400;
+  color: #A9BDCB;
+}
+
+.brand {
+  display: inline-flex;
+  margin-right: 0.75rem;
+}
+
+.brand svg {
+  width: 56px;
+  height: 56px;
+}
+
+/* Inputs */
+input[type="text"], input[type="password"], input[type="url"], input[type="email"] {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  box-sizing: border-box;
+  padding: 0.375rem 0.75rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--cw-text);
+  background-color: var(--cw-input-bg);
+  border: 1px solid var(--cw-border);
+  border-radius: 0.375rem;
+}
+
+input:focus {
+  outline: 0;
+  border-color: var(--cw-cyan);
+  box-shadow: 0 0 0 0.2rem rgba(19, 194, 194, 0.35);
+}
+
+code {
+  padding: 0.1rem 0.3rem;
+  background-color: var(--cw-surface);
+  border-radius: 0.25rem;
 }
 
 /* Forms */
@@ -107,9 +190,9 @@ label {
 }
 
 .alert-danger {
-  color: #721c24;
-  background-color: #f8d7da;
-  border-color: #f5c6cb;
+  color: var(--cw-text);
+  background-color: var(--cw-error-bg);
+  border-color: var(--cw-error);
 }
 
 /* Button */
@@ -127,7 +210,7 @@ label {
   padding: 0.375rem 0.75rem;
   font-size: 1rem;
   line-height: 1.5;
-  border-radius: 0.25rem;
+  border-radius: 0.375rem;
   transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
 }
 
@@ -143,7 +226,7 @@ label {
 
 .btn:focus, .btn.focus {
   outline: 0;
-  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+  box-shadow: 0 0 0 0.2rem rgba(19, 194, 194, 0.5);
 }
 
 .btn.disabled, .btn:disabled {
@@ -178,64 +261,58 @@ fieldset:disabled a.btn {
   border-radius: 0.2rem;
 }
 
+/* Primary action */
 .btn-success {
-  color: #fff;
-  background-color: #28a745;
-  border-color: #28a745;
+  color: #FFFFFF;
+  background-color: var(--cw-teal);
+  border-color: var(--cw-teal);
 }
 
 .btn-success:hover {
-  color: #fff;
-  background-color: #218838;
-  border-color: #1e7e34;
-}
-
-.btn-success:focus, .btn-success.focus {
-  box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.5);
+  color: #FFFFFF;
+  background-color: var(--cw-teal-dark);
+  border-color: var(--cw-teal-dark);
 }
 
 .btn-danger {
-  color: #fff;
-  background-color: #dc3545;
-  border-color: #dc3545;
+  color: #FFFFFF;
+  background-color: var(--cw-error);
+  border-color: var(--cw-error);
 }
 
 .btn-danger:hover {
-  color: #fff;
-  background-color: #c82333;
-  border-color: #bd2130;
+  color: #FFFFFF;
+  background-color: var(--cw-error-dark);
+  border-color: var(--cw-error-dark);
 }
 
 .btn-danger:focus, .btn-danger.focus {
-  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.5);
+  box-shadow: 0 0 0 0.2rem rgba(185, 56, 67, 0.5);
 }
 
+/* Outline, for the header (navy) */
 .btn-secondary {
-  color: #fff;
-  background-color: #6c757d;
-  border-color: #6c757d;
+  color: #FFFFFF;
+  background-color: transparent;
+  border-color: #A9BDCB;
 }
 
 .btn-secondary:hover {
-  color: #fff;
-  background-color: #5a6268;
-  border-color: #545b62;
-}
-
-.btn-secondary:focus, .btn-secondary.focus {
-  box-shadow: 0 0 0 0.2rem rgba(108, 117, 125, 0.5);
+  color: var(--cw-navy);
+  background-color: #FFFFFF;
+  border-color: #FFFFFF;
 }
 
 /* Links */
 a {
-  color: #007bff;
+  color: var(--cw-link);
   text-decoration: none;
   background-color: transparent;
   -webkit-text-decoration-skip: objects;
 }
 
 a:hover {
-  color: #0056b3;
+  color: var(--cw-link);
   text-decoration: underline;
 }
 
@@ -243,8 +320,8 @@ a:hover {
 .footer {
   margin-top: 3rem;
   padding: 1rem 0;
-  border-top: 1px solid #dee2e6;
-  color: #6c757d;
+  border-top: 1px solid var(--cw-border);
+  color: var(--cw-muted);
   font-size: 0.875rem;
 }
 
@@ -307,7 +384,8 @@ a:hover {
   {% block body %}
   <div class="page-header">
     <div class="container d-flex flex-row">
-      <h1 class="d-inline">{% block title %}Ciphwren DAV Management <small>({{ version }})</small>{% endblock %}</h1>
+      <a class="brand my-auto" href="{{ url_for('account_list') }}" title="Ciphwren DAV">{% include "logo.svg" %}</a>
+      <h1 class="d-inline my-auto">{% block title %}Ciphwren DAV Management <small>({{ version }})</small>{% endblock %}</h1>
       {% if session["username"] %}
       <div class="d-inline ml-auto my-auto">
         <form class="d-inline" style="padding-right: 0.5em;" method="post" action="{{ url_for('shutdown') }}">

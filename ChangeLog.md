@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+* The management page uses the Ciphwren colors and logo, with a dark mode that follows your system.
+* The management page shows the right server address when the listen address or port is changed.
 * Fixed signing in to the management page and adding accounts there (broken in 0.38.0).
 * Fixed apps that fetch events and contacts one by one, or ask for all properties of a calendar or address
   book (both failed with an error in 0.38.0).
