@@ -1,5 +1,14 @@
 # Changelog
 
+## Version 0.38.0
+* Faster syncing for CalDAV/CardDAV apps that use sync tokens (Thunderbird, Evolution, DAVx⁵ and others): they now
+  get only the events, tasks and contacts that changed since their last sync, instead of everything every time.
+* Items are decrypted once per request instead of on every access.
+* Stopping after creating the certificate (macOS) now shuts the server down cleanly.
+* The programs and the README use the Ciphwren icon, and the README is rewritten for Ciphwren DAV.
+* Requires Python 3.10 or newer (the oldest version that was tested).
+* Build: wheel 0.48.0 (fixes a path traversal in wheel).
+
 ## Version 0.37.0
 First release of Ciphwren DAV, the fork of EteSync DAV (EteSync's last release was 0.36.0).
 * New accounts use the Ciphwren server (`https://api.ciphwren.com/`) by default. To use your own server, give it
