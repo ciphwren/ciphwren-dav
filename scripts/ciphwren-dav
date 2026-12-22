@@ -128,7 +128,11 @@ if not os.path.exists(DATA_DIR):
     # Attempt to run the default web browser
     import webbrowser
     scheme = 'https' if has_ssl() else 'http'
-    admin_interface = '{}://{}:{}/'.format(scheme, LISTEN_ADDRESS, LISTEN_PORT)
+    # A wildcard address can't be browsed to; an IPv6 one needs brackets
+    host = 'localhost' if LISTEN_ADDRESS in ('', '0.0.0.0', '::') else LISTEN_ADDRESS
+    if ':' in host:
+        host = '[{}]'.format(host)
+    admin_interface = '{}://{}:{}/'.format(scheme, host, LISTEN_PORT)
     try:
         webbrowser.open(admin_interface)
     except Exception as e:

@@ -1,0 +1,106 @@
+name: Installers
+
+# Runs get.sh (Linux, macOS) and get.ps1 (Windows) against the latest release: install, start, run again,
+# uninstall. Also after every release, to check its files work with them.
+on:
+  pull_request:
+    paths: [get.sh, get.ps1, .github/workflows/installers.yml]
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unix:
+    name: get.sh on ${{ matrix.os }}
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Start a systemd user manager
+        if: runner.os == 'Linux'
+        run: |
+          sudo loginctl enable-linger "$USER"
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+          for _ in $(seq 20); do [ -S "/run/user/$(id -u)/systemd/private" ] && break; sleep 1; done
+
+      - name: Install (piped, like curl | sh)
+        run: |
+          sh < get.sh | tee install.log
+          grep -q "Open http://localhost:37358/" install.log
+          curl -fsS -o /dev/null http://localhost:37358/.web/login/
+          ~/.local/bin/ciphwren-dav --version
+          if [ "$RUNNER_OS" = macOS ]; then
+            test -d ~/Applications/ciphwren-dav.app
+            launchctl print "gui/$(id -u)/com.ciphwren.ciphwren-dav" | grep -q "state = running"
+          else
+            systemctl --user is-active ciphwren-dav
+            systemctl --user is-enabled ciphwren-dav
+          fi
+
+      - name: Run again
+        run: sh get.sh | grep "is installed already"
+
+      - name: Uninstall
+        run: |
+          sh get.sh --uninstall
+          sleep 3
+          ! curl -fs -o /dev/null http://localhost:37358/.web/login/
+          test ! -e ~/.local/bin/ciphwren-dav
+          test ! -e ~/Applications/ciphwren-dav.app
+          test ! -e ~/Library/LaunchAgents/com.ciphwren.ciphwren-dav.plist
+          test ! -e ~/.config/systemd/user/ciphwren-dav.service
+
+  windows:
+    name: get.ps1 on windows-latest
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        # Windows PowerShell 5.1: what `irm | iex` runs in on most computers
+        shell: powershell
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install (like irm | iex)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Get-Content -Raw get.ps1 | Invoke-Expression *>&1 | Out-String
+          Write-Host $out
+          if ($out -notmatch 'Open http://localhost:37358/') { throw 'not started' }
+          Invoke-WebRequest -UseBasicParsing http://localhost:37358/.web/login/ | Out-Null
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs\Ciphwren DAV'
+          if (-not (Test-Path (Join-Path $dir 'ciphwren-dav.exe'))) { throw 'no exe' }
+          if (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Startup')) 'Ciphwren DAV.lnk'))) { throw 'no startup shortcut' }
+          if (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'Ciphwren DAV.lnk'))) { throw 'no start menu shortcut' }
+
+      - name: Run again
+        run: |
+          $out = Get-Content -Raw get.ps1 | Invoke-Expression *>&1 | Out-String
+          Write-Host $out
+          if ($out -notmatch 'is installed already') { throw 'reinstalled' }
+
+      - name: Uninstall
+        run: |
+          $env:UNINSTALL = '1'
+          Get-Content -Raw get.ps1 | Invoke-Expression
+          Start-Sleep -Seconds 3
+          $listening = $true
+          try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 http://localhost:37358/.web/login/ | Out-Null } catch { $listening = $false }
+          if ($listening) { throw 'still running' }
+          if (Test-Path (Join-Path $env:LOCALAPPDATA 'Programs\Ciphwren DAV')) { throw 'folder left' }
+          if (Test-Path (Join-Path ([Environment]::GetFolderPath('Startup')) 'Ciphwren DAV.lnk')) { throw 'shortcut left' }
