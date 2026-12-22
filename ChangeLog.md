@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+* EteSync 1.0 accounts are no longer supported: the "legacy EteSync" sign-in and the `--legacy`,
+  `--login-password` and `--encryption-password` options of `manage add` are gone.
 * Radicale 3.9.4, which uses `passlib` again instead of `libpass`. Both install the `passlib` module, so in an
   existing virtualenv don't uninstall `libpass` after installing (or reinstall `passlib` if you did).
 * The Docker image runs on Python 3.14.

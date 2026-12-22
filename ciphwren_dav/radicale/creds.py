@@ -12,7 +12,6 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 
-import base64
 import json
 import os
 
@@ -48,19 +47,6 @@ class Credentials:
                 "The account {} has no saved server URL. Please delete it and add it again.".format(username)
             )
         return user["serverUrl"]
-
-    def get(self, username):
-        users = self.content["users"]
-        if username not in users:
-            return None, None
-
-        user = users[username]
-        return user["authToken"], base64.b64decode(user["cipherKey"])
-
-    def set(self, username, auth_token, cipher_key, server_url):
-        users = self.content["users"]
-        user = {"authToken": auth_token, "cipherKey": base64.b64encode(cipher_key).decode(), "serverUrl": server_url}
-        users[username] = user
 
     def get_etebase(self, username):
         users = self.content["users"]

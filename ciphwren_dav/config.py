@@ -15,7 +15,7 @@
 import os
 import shutil
 
-from appdirs import user_config_dir, user_data_dir
+from appdirs import user_data_dir
 
 
 def env(name, default=None):
@@ -42,8 +42,6 @@ LISTEN_PORT = env("LISTEN_PORT", "37358")
 DEFAULT_HOSTS = "{}:{}".format(LISTEN_ADDRESS, LISTEN_PORT)
 
 SERVER_HOSTS = env("SERVER_HOSTS", DEFAULT_HOSTS)
-# (where EteSync 1.0 accounts were configured, only read when migrating them)
-LEGACY_CONFIG_DIR = env("CONFIG_DIR", user_config_dir("etesync-dav", "etesync"))
 DATA_DIR = _data_dir()
 
 # The hosted Ciphwren service, and its pages linked from the web UI
@@ -55,10 +53,8 @@ WEB_APP_URL = "https://web.ciphwren.com/"
 SOURCE_CODE_URL = "https://github.com/ciphwren/ciphwren-dav"
 
 # The server of new accounts unless one is given when adding them: CIPHWREN_URL, or the hosted service.
-# Legacy EteSync 1.0 accounts can't use the hosted service, so they need CIPHWREN_URL or a server URL.
 CUSTOM_SERVER_URL = env("URL")
 DEFAULT_SERVER_URL = CUSTOM_SERVER_URL or HOSTED_SERVER_URL
-DATABASE_FILE = env("DATABASE_FILE", os.path.join(DATA_DIR, "etesync_data.db"))
 ETEBASE_DATABASE_FILE = os.environ.get("ETEBASE_DATABASE_FILE", os.path.join(DATA_DIR, "etebase_data.db"))
 
 HTPASSWD_FILE = os.path.join(DATA_DIR, "htpaswd")

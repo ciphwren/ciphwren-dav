@@ -103,14 +103,14 @@ def get_version_string():
 # Dependencies that are downloaded by pip on installation and why.
 INSTALL_REQUIRES = [
     "appdirs>=1.4.3",
-    "etesync>=0.12.1",
     # Our etebase-py fork (imported as etebase). It isn't on PyPI: requirements.txt finds its wheels on
     # the GitHub release (--find-links). 0.33 has no default server and the duplicate-chunk fix.
     "ciphwren-etebase>=0.33.0",
-    # Used directly, and by etesync, which needs playhouse.sqlite_ext.SqliteExtDatabase (gone in peewee 4);
-    # the cap goes with EteSync 1.0 support (#12).
-    "peewee>=3.14,<4",
+    "peewee>=3.14",
     "msgpack>=1.0.0",
+    # The self-signed certificate for macOS and Windows clients
+    "cryptography>=42",
+    "vobject>=0.9.6",
     # The plugin API of 3.9 (user_groups, upload returning the replaced item); 3.2 doesn't run on Python 3.14.
     "Radicale>=3.9.1,<4",
     "Flask>=2.3.0",

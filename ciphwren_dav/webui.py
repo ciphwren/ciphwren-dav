@@ -19,7 +19,6 @@ import threading
 from functools import wraps
 from urllib.parse import urljoin
 
-import etesync as api
 from flask import Flask, redirect, render_template, request, session, url_for
 from flask_wtf import FlaskForm
 from flask_wtf.csrf import CSRFProtect
@@ -36,7 +35,6 @@ from ciphwren_dav.config import (
     WEBSITE_URL,
     env,
 )
-from ciphwren_dav.local_cache import Etebase
 from ciphwren_dav.mac_helpers import generate_cert, has_ssl, needs_ssl, trust_cert
 from ciphwren_dav.manage import Manager
 
@@ -146,20 +144,12 @@ def user_index(user):
     }
     collections = {}
     with etesync_for_user(user) as (etesync, _):
-        if isinstance(etesync, Etebase):
-            etesync.sync_collection_list()
-            for col in etesync.list():
-                col_type = type_name_mapper.get(col.col_type, None)
-                if col_type is not None:
-                    collections[col_type] = collections.get(col_type, [])
-                    collections[col_type].append({"name": col.meta["name"], "uid": col.uid})
-        else:
-            etesync.sync_journal_list()
-            journals = etesync.list()
-            for journal in journals:
-                collection = journal.collection
-                collections[collection.TYPE] = collections.get(collection.TYPE, [])
-                collections[collection.TYPE].append({"name": collection.display_name, "uid": journal.uid})
+        etesync.sync_collection_list()
+        for col in etesync.list():
+            col_type = type_name_mapper.get(col.col_type, None)
+            if col_type is not None:
+                collections[col_type] = collections.get(col_type, [])
+                collections[col_type].append({"name": col.meta["name"], "uid": col.uid})
 
     return render_template("user_index.html", BASE_URL=urljoin(BASE_URL, "{}/".format(user)), collections=collections)
 
@@ -251,7 +241,7 @@ def add_user():
     if form.validate_on_submit():
         try:
             server_url = form.server_url.data or DEFAULT_SERVER_URL
-            manager.add_etebase(form.username.data, form.login_password.data, server_url)
+            manager.add(form.username.data, form.login_password.data, server_url)
             return redirect(url_for("account_list"))
         except Exception as e:
             errors = str(e)
@@ -259,25 +249,6 @@ def add_user():
         errors = form.errors
 
     return render_template("add_user.html", form=form, errors=errors)
-
-
-@app.route("/add_legacy/", methods=["GET", "POST"])
-def add_user_legacy():
-    errors = None
-    form = AddUserLegacyForm(request.form)
-    if form.validate_on_submit():
-        try:
-            server_url = form.server_url.data or CUSTOM_SERVER_URL
-            manager.add(form.username.data, form.login_password.data, form.encryption_password.data, server_url)
-            return redirect(url_for("account_list"))
-        except api.exceptions.IntegrityException:
-            errors = "Wrong encryption password (failed to decrypt data)"
-        except Exception as e:
-            errors = str(e)
-    else:
-        errors = form.errors
-
-    return render_template("add_user_legacy.html", form=form, errors=errors)
 
 
 @app.route("/remove_user/", methods=["GET", "POST"])
@@ -303,15 +274,6 @@ class AddUserForm(LoginForm):
     server_url = URLField(
         "Server URL (leave empty for {})".format(DEFAULT_SERVER_URL if CUSTOM_SERVER_URL else "the Ciphwren server"),
         validators=[Optional(), url(require_tld=False)],
-    )
-
-
-class AddUserLegacyForm(LoginForm):
-    encryption_password = PasswordField("Encryption Password", validators=[DataRequired()])
-    # The hosted service is an Etebase server, so an EteSync 1.0 server is required unless CIPHWREN_URL gives one
-    server_url = URLField(
-        "Server URL (leave empty for {})".format(CUSTOM_SERVER_URL) if CUSTOM_SERVER_URL else "Server URL",
-        validators=[Optional() if CUSTOM_SERVER_URL else DataRequired(), url(require_tld=False)],
     )
 
 
