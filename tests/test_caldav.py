@@ -21,11 +21,9 @@ SERVER_URL = os.environ.get("ETEBASE_TEST_API_URL", "http://localhost:3735/")
 DAV_PORT = "37359"
 DAV_URL = f"http://127.0.0.1:{DAV_PORT}"
 COL_TYPE = "etebase.vevent"
-# Clients always send a body: an empty PROPFIND (which should mean all properties) fails with a 500
-PROPFIND_BODY = (
-    '<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:resourcetype/><d:getetag/></d:prop></d:propfind>'
-)
 PROPFIND_HEADERS = {"Depth": "1", "Content-Type": "application/xml"}
+# The web UI only answers to its listen address (DNS rebinding protection)
+WEB_HEADERS = {"Host": f"localhost:{DAV_PORT}"}
 CALENDAR_QUERY_BODY = (
     '<?xml version="1.0"?><c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">'
     '<d:prop><d:getetag/><c:calendar-data/></d:prop><c:filter><c:comp-filter name="VCALENDAR"/></c:filter>'
@@ -146,14 +144,16 @@ class TestCalDAV(unittest.TestCase):
             account.logout()
 
     def _discover(self):
-        # Like a client looking for its calendars; this makes ciphwren-dav sync the collection list
+        # Like a client looking for its calendars; this makes ciphwren-dav sync the collection list.
+        # No body: all properties, which includes the collection meta mapped to DAV names.
         response = requests.request(
-            "PROPFIND", f"{DAV_URL}/{self.username}/", auth=self.dav_auth, headers=PROPFIND_HEADERS, data=PROPFIND_BODY
+            "PROPFIND", f"{DAV_URL}/{self.username}/", auth=self.dav_auth, headers={"Depth": "1"}
         )
         self.assertEqual(response.status_code, 207, response.text)
+        self.assertIn("Calendar</", response.text)
 
     def _dav_events(self):
-        """The events of the calendar, fetched with a REPORT like clients do (a GET of one event fails)."""
+        """The events of the calendar, fetched with a REPORT like clients do."""
         self._discover()
         response = requests.request(
             "REPORT",
@@ -224,7 +224,26 @@ class TestCalDAV(unittest.TestCase):
             headers={"Content-Type": "text/calendar"},
         )
         self.assertEqual(response.status_code, 201, response.text)
+        response = requests.get(f"{DAV_URL}/{self.username}/{self.col_uid}/{uid}.ics", auth=self.dav_auth)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertIn(f"SUMMARY:{uid}", response.text)
+        self.assertTrue(response.headers.get("Last-Modified", "").endswith(" GMT"))
         wait_for(lambda: any(f"SUMMARY:{uid}" in event for event in self._server_events()), "the event on the server")
+
+    def test_web_login(self):
+        session = requests.Session()
+        page = session.get(f"{DAV_URL}/.web/login/", headers=WEB_HEADERS)
+        csrf = re.search(r'name="csrf_token"[^>]*value="([^"]+)"', page.text).group(1)
+        response = session.post(
+            f"{DAV_URL}/.web/login/",
+            headers=WEB_HEADERS,
+            data={"csrf_token": csrf, "username": self.username, "login_password": self.password},
+            allow_redirects=False,
+        )
+        self.assertEqual(response.status_code, 302, response.text)
+        response = session.get(f"{DAV_URL}/.web/user/{self.username}", headers=WEB_HEADERS)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertIn("Calendar", response.text)
 
     def test_event_from_server_reaches_client(self):
         uid = "from-server-" + uuid.uuid4().hex

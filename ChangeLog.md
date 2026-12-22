@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+* Fixed signing in to the management page and adding accounts there (broken in 0.38.0).
+* Fixed apps that fetch events and contacts one by one, or ask for all properties of a calendar or address
+  book (both failed with an error in 0.38.0).
 * EteSync 1.0 accounts are no longer supported: the "legacy EteSync" sign-in and the `--legacy`,
   `--login-password` and `--encryption-password` options of `manage add` are gone.
 * Radicale 3.9.4, which uses `passlib` again instead of `libpass`. Both install the `passlib` module, so in an

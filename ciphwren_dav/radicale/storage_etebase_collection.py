@@ -1,4 +1,5 @@
 import re
+from email.utils import formatdate
 
 import vobject
 from radicale import pathutils
@@ -269,7 +270,9 @@ class Collection(BaseCollection):
                     item.contents["version"][0].value = "3.0"
         except Exception as e:
             raise RuntimeError("Failed to parse item %r in %r" % (href, self.path)) from e
-        last_modified = ""
+        # Radicale needs one for GET; items from apps that don't set mtime get the epoch
+        mtime = etesync_item.meta.get("mtime")
+        last_modified = formatdate(mtime / 1000 if isinstance(mtime, (int, float)) else 0, usegmt=True)
 
         return EteSyncItem(
             collection=self, vobject_item=item, href=href, last_modified=last_modified, etesync_item=etesync_item
@@ -323,10 +326,14 @@ class Collection(BaseCollection):
             return {}
 
         if key is None:
+            # Radicale wants DAV property names ("D:displayname"); the Etebase meta has its own ("name").
+            # Meta the DAV side has no name for (e.g. other apps' fields) is left out.
             ret = {}
             meta = self.collection.meta
-            for key in meta.keys():
-                ret[key] = self.meta_mappings.map_get(meta, key)[1]
+            for etebase_key in meta.keys():
+                dav_key = self.meta_mappings._mapping_get(etebase_key)[0]
+                if dav_key == "tag" or ":" in dav_key:
+                    ret[dav_key] = self.meta_mappings.map_get(meta, dav_key)[1]
             return ret
         else:
             meta = self.collection.meta
