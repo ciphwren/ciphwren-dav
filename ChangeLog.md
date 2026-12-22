@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+* Radicale 3.9.4, which uses `passlib` again instead of `libpass`. Both install the `passlib` module, so in an
+  existing virtualenv don't uninstall `libpass` after installing (or reinstall `passlib` if you did).
+* The Docker image runs on Python 3.14.
+
 ## Version 0.38.0
 * Faster syncing for CalDAV/CardDAV apps that use sync tokens (Thunderbird, Evolution, DAVx⁵ and others): they now
   get only the events, tasks and contacts that changed since their last sync, instead of everything every time.

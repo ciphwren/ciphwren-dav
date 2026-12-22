@@ -10,19 +10,19 @@ asn1crypto==1.5.1
     # via etesync
 blinker==1.9.0
     # via flask
-certifi==2026.10.23
+certifi==2026.11.20
     # via requests
 cffi==2.1.1
     # via
     #   cryptography
     #   etesync
-charset-normalizer==3.5.2
+charset-normalizer==3.5.3
     # via requests
 ciphwren-etebase==0.33.1
     # via ciphwren-dav (setup.py)
-click==8.5.0
+click==8.5.1
     # via flask
-cryptography==50.0.2
+cryptography==51.0.1
     # via etesync
 defusedxml==0.7.1
     # via radicale
@@ -36,7 +36,7 @@ flask-wtf==1.3.0
     # via ciphwren-dav (setup.py)
 furl==2.1.4
     # via etesync
-idna==3.20
+idna==3.22
     # via
     #   etesync
     #   requests
@@ -46,8 +46,6 @@ itsdangerous==2.2.0
     #   flask-wtf
 jinja2==3.1.6
     # via flask
-libpass==1.9.4
-    # via radicale
 markupsafe==3.0.4
     # via
     #   flask
@@ -62,8 +60,10 @@ orderedmultidict==1.0.2
     # via
     #   etesync
     #   furl
-packaging==26.3
+packaging==26.4
     # via etesync
+passlib==1.9.6
+    # via radicale
 peewee==3.19.0
     # via
     #   ciphwren-dav (setup.py)
@@ -82,13 +82,13 @@ pycparser==3.12 ; python_full_version >= '3.11'
     #   etesync
 pyobjc-core==12.2.2 ; python_full_version < '3.11' and sys_platform == 'darwin'
     # via pyobjc-framework-cocoa
-pyobjc-core==13.0 ; python_full_version >= '3.11' and sys_platform == 'darwin'
+pyobjc-core==13.1 ; python_full_version >= '3.11' and sys_platform == 'darwin'
     # via pyobjc-framework-cocoa
 pyobjc-framework-cocoa==12.2.2 ; python_full_version < '3.11' and sys_platform == 'darwin'
     # via ciphwren-dav (setup.py)
-pyobjc-framework-cocoa==13.0 ; python_full_version >= '3.11' and sys_platform == 'darwin'
+pyobjc-framework-cocoa==13.1 ; python_full_version >= '3.11' and sys_platform == 'darwin'
     # via ciphwren-dav (setup.py)
-pyparsing==3.3.3
+pyparsing==3.3.4
     # via etesync
 pyscrypt==1.6.2 ; sys_platform == 'darwin'
     # via ciphwren-dav (setup.py)
@@ -106,7 +106,7 @@ pytz==2026.6
     # via
     #   etesync
     #   vobject
-radicale==3.9.1
+radicale==3.9.4
     # via ciphwren-dav (setup.py)
 requests==2.34.2
     # via
@@ -122,10 +122,12 @@ six==1.17.0
 typing-extensions==4.16.0 ; python_full_version < '3.11'
     # via cryptography
 tzdata==2026.6
-    # via python-dateutil
-urllib3==2.8.0
+    # via
+    #   python-dateutil
+    #   vobject
+urllib3==2.8.1
     # via requests
-vobject==0.9.9
+vobject==0.9.13
     # via
     #   etesync
     #   radicale
