@@ -13,7 +13,9 @@
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 import os
+import signal
 import sys
+import threading
 from functools import wraps
 from urllib.parse import urljoin
 
@@ -192,14 +194,19 @@ def logout():
     return redirect(url_for("login"))
 
 
-# FIXME: hack to kill server after generation.
-def shutdown_response():
-    from threading import Timer
-
-    def shutdown():
+def _stop():
+    if hasattr(signal, "pthread_kill"):
+        # Like Ctrl+C: Radicale's signal handler shuts the server down. The signal must go to the main
+        # thread, which is waiting for it; raised in this thread, it wouldn't wake the main thread up.
+        signal.pthread_kill(threading.main_thread().ident, signal.SIGTERM)
+    else:
+        # Windows can't send a signal to a thread
         os._exit(0)
 
-    thread = Timer(0.5, shutdown)
+
+def shutdown_response():
+    """Stop ciphwren-dav once this response is sent."""
+    thread = threading.Timer(0.5, _stop)
     thread.start()
 
     return redirect(url_for("shutdown_success"))

@@ -31,6 +31,7 @@ from radicale.storage import (
 )
 
 from ..local_cache import COL_TYPES, Etebase
+from . import sync_token
 from .etesync_cache import etesync_for_user
 from .href_mapper import HrefMapper
 from .storage_etebase_collection import Collection as EtebaseCollection
@@ -311,13 +312,7 @@ class Collection(BaseCollection):
         delta update. If sync token is missing, all items are returned.
         ValueError is raised for invalid or old tokens.
         """
-        token_prefix = "http://radicale.org/ns/sync/"
-        token = None  # XXX "{}{}".format(token_prefix, self.etag.strip('"'))
-        if old_token is not None and old_token.startswith(token_prefix):
-            old_token = old_token[len(token_prefix) :]
-
-        # FIXME: actually implement filtering by token
-        return token, self._list()
+        return sync_token.sync(self.path, ((item.href, item.etag) for item in self.get_all()), old_token)
 
     def _list(self):
         """List collection items."""
