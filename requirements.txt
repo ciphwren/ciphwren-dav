@@ -64,7 +64,7 @@ packaging==26.4
     # via etesync
 passlib==1.9.6
     # via radicale
-peewee==3.19.0
+peewee==4.5.3
     # via
     #   ciphwren-dav (setup.py)
     #   etesync
