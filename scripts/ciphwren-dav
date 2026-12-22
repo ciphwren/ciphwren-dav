@@ -95,7 +95,7 @@ radicale_args = [
 
     '--config', '',  # Prevent radicale from loading the default config
 
-    '--auth-type', 'htpasswd',
+    '--auth-type', 'ciphwren_dav.radicale.auth',
     '--auth-htpasswd-filename', HTPASSWD_FILE,
     '--auth-htpasswd-encryption', 'plain',
 
