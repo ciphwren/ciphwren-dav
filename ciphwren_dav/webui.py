@@ -19,7 +19,7 @@ import threading
 from functools import wraps
 from urllib.parse import urljoin
 
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import Flask, abort, redirect, render_template, request, session, url_for
 from flask_wtf import FlaskForm
 from flask_wtf.csrf import CSRFProtect
 from wtforms import PasswordField, StringField, URLField
@@ -38,7 +38,7 @@ from ciphwren_dav.config import (
 from ciphwren_dav.mac_helpers import generate_cert, has_ssl, needs_ssl, trust_cert
 from ciphwren_dav.manage import Manager
 
-from .radicale.etesync_cache import etesync_for_user
+from .radicale.etesync_cache import UnsupportedAccount, etesync_for_user
 
 manager = Manager()
 
@@ -143,13 +143,16 @@ def user_index(user):
         "etebase.vcard": "Address Books",
     }
     collections = {}
-    with etesync_for_user(user) as (etesync, _):
-        etesync.sync_collection_list()
-        for col in etesync.list():
-            col_type = type_name_mapper.get(col.col_type, None)
-            if col_type is not None:
-                collections[col_type] = collections.get(col_type, [])
-                collections[col_type].append({"name": col.meta["name"], "uid": col.uid})
+    try:
+        with etesync_for_user(user) as (etesync, _):
+            etesync.sync_collection_list()
+            for col in etesync.list():
+                col_type = type_name_mapper.get(col.col_type, None)
+                if col_type is not None:
+                    collections[col_type] = collections.get(col_type, [])
+                    collections[col_type].append({"name": col.meta["name"], "uid": col.uid})
+    except UnsupportedAccount as e:
+        abort(403, description=str(e))
 
     return render_template("user_index.html", BASE_URL=urljoin(BASE_URL, "{}/".format(user)), collections=collections)
 

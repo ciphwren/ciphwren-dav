@@ -13,4 +13,4 @@
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 # import these here so pyinstaller finds them
-from . import rights, storage, web  # noqa: F401
+from . import auth, rights, storage, web  # noqa: F401

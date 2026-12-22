@@ -22,6 +22,10 @@ from ..local_cache import Etebase
 from .creds import Credentials
 
 
+class UnsupportedAccount(Exception):
+    pass
+
+
 class EteSyncCache:
     def __init__(self, creds_path):
         self._etesync_cache = {}
@@ -45,7 +49,7 @@ class EteSyncCache:
         remote_url = self.creds.get_server_url(user)
         stored_session = self.creds.get_etebase(user)
         if stored_session is None:
-            raise RuntimeError(
+            raise UnsupportedAccount(
                 'Unsupported account "{}": EteSync 1.0 accounts aren\'t supported. '
                 "Remove it with: ciphwren-dav manage del {}".format(user, user)
             )
