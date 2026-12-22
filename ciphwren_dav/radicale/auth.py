@@ -22,6 +22,11 @@ logger = logging.getLogger("ciphwren-dav")
 class Auth(htpasswd.Auth):
     """htpasswd login that refuses accounts ciphwren-dav can't open, before the storage touches them."""
 
+    def __init__(self, configuration):
+        super().__init__(configuration)
+        # Radicale keys its failed-login delay, login cache and limiter on the type; ours is a module path
+        self._type = "htpasswd"
+
     def _login(self, login, password):
         user = super()._login(login, password)
         if not user:
