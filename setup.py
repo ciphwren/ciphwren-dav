@@ -53,7 +53,7 @@ def load_long_description():
             head,
             "",
             read_file(path.join(PKG_DIR, "DESCRIPTION.rst")),
-            "" "Release Information",
+            "Release Information",
             "===================\n",
             changes(),
             "",
@@ -92,7 +92,7 @@ def get_version_string():
 
     # Check validity
     if not is_canonical_version(version_string):
-        message = 'The detected version string "{}" is not in canonical ' "format as defined in PEP 440.".format(
+        message = 'The detected version string "{}" is not in canonical format as defined in PEP 440.'.format(
             version_string
         )
         raise ValueError(message)
@@ -107,7 +107,8 @@ INSTALL_REQUIRES = [
     # Our etebase-py fork (imported as etebase). It isn't on PyPI: requirements.txt finds its wheels on
     # the GitHub release (--find-links). 0.33 has no default server and the duplicate-chunk fix.
     "ciphwren-etebase>=0.33.0",
-    # Used directly, and by etesync; peewee 4 removed playhouse.sqlite_ext.SqliteExtDatabase.
+    # Used directly, and by etesync, which needs playhouse.sqlite_ext.SqliteExtDatabase (gone in peewee 4);
+    # the cap goes with EteSync 1.0 support (#12).
     "peewee>=3.14,<4",
     "msgpack>=1.0.0",
     # The plugin API of 3.9 (user_groups, upload returning the replaced item); 3.2 doesn't run on Python 3.14.

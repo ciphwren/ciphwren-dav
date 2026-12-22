@@ -25,7 +25,7 @@ recursive-exclude pyinstaller *
 
 # Include requirements.txt for reproducible tests
 include requirements.txt
-include requirements.in/*.txt
+include requirements-dev.in
 include requirements-dev.txt
 
 # Add templates for the management UI.
