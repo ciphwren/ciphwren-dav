@@ -331,7 +331,7 @@ class Collection(BaseCollection):
             ret = {}
             meta = self.collection.meta
             for etebase_key in meta.keys():
-                dav_key = "tag" if etebase_key == "tag" else self.meta_mappings._mapping_get(etebase_key)[0]
+                dav_key = self.meta_mappings._mapping_get(etebase_key)[0]
                 if dav_key == "tag" or ":" in dav_key:
                     ret[dav_key] = self.meta_mappings.map_get(meta, dav_key)[1]
             return ret
