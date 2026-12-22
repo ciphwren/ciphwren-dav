@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## Version 0.38.1
 * The management page uses the Ciphwren colors and logo, with a dark mode that follows your system.
 * The management page shows the right server address when the listen address or port is changed.
 * Fixed signing in to the management page and adding accounts there (broken in 0.38.0).
