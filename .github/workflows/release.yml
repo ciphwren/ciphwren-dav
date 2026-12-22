@@ -70,6 +70,10 @@ jobs:
           path: dist
           merge-multiple: true
 
+      # get.sh checks its download against these
+      - name: Checksums
+        run: cd dist && sha256sum -- * > SHA256SUMS
+
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}

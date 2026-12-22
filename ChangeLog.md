@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+* A one-line installer for Linux (`get.sh`): installs or updates the program in `~/.local/bin` and starts it as a
+  systemd user service. Releases now include `SHA256SUMS`, which it checks.
+* The first start opens the management page on the configured address and port (it was always `localhost:37358`).
+* The README explains how to start the downloaded program on Linux, macOS and Windows.
+
 ## Version 0.38.1
 * The management page uses the Ciphwren colors and logo, with a dark mode that follows your system.
 * The management page shows the right server address when the listen address or port is changed.

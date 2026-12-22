@@ -31,19 +31,65 @@ If all you want is to see your data on a computer, [Ciphwren Web](https://web.ci
 
 # Getting started
 
-1. Download the program for your system from the [releases page](https://github.com/ciphwren/ciphwren-dav/releases):
-   `linux-amd64-ciphwren-dav`, `linux-arm64-ciphwren-dav`, `ciphwren-dav.exe` (Windows) or
-   `mac-arm64-ciphwren-dav.zip` (macOS). It's self-contained and runs as-is.
-2. Run it and open the management page: http://localhost:37358/
+1. Install and start it: on Linux with [one command](#linux); on [macOS](#macos) or [Windows](#windows) download it
+   from the [releases page](https://github.com/ciphwren/ciphwren-dav/releases). It's a single self-contained
+   program: nothing else to install.
+2. Open the management page: http://localhost:37358/ (the downloaded app opens it by itself the first time).
 3. Add your Ciphwren account. To use your own server, give its URL under "Advanced settings".
    No account yet? [Sign up](https://app.ciphwren.com/signup).
 4. Click "Copy Password" next to your username: this DAV password is what your apps log in with.
 5. [Set up your apps](#setting-up-clients).
 
-It doesn't start by itself on boot: see [Autostart](#autostart-on-system-boot). For the command line
-instead of the web page, see [CLI](#cli).
+It keeps running in the background until you stop it with "Shutdown" on the management page (or Ctrl+C when
+started from a terminal). It doesn't start by itself on boot: see [Autostart](#autostart-on-system-boot). For the
+command line instead of the web page, see [CLI](#cli).
 
 *Some antivirus/internet security software may block the CalDAV/CardDAV server: make sure ciphwren-dav is allowed.*
+
+## Linux
+
+    curl -fsSL https://raw.githubusercontent.com/ciphwren/ciphwren-dav/master/get.sh | sh
+
+It downloads the latest release for your computer (x86-64 or ARM), checks its checksum, installs it as
+`~/.local/bin/ciphwren-dav` and starts it as a systemd user service, so it also runs after every login. Nothing
+needs root. Then open http://localhost:37358/ to add your account.
+
+- **Updating:** run the same line again.
+- **Without systemd,** or to start it yourself: `curl … | SERVICE=no sh`, then run `ciphwren-dav`.
+- **Removing it:** `curl … | sh -s -- --uninstall`. Your accounts stay in `~/.local/share/ciphwren-dav`
+  until you delete that folder.
+- **Other options** (a given version, another folder) are listed at the top of [`get.sh`](get.sh).
+
+Without the installer: download `linux-amd64-ciphwren-dav` (most PCs) or `linux-arm64-ciphwren-dav` (ARM, e.g. a
+Raspberry Pi), then
+
+    mkdir -p ~/.local/bin
+    mv ~/Downloads/linux-amd64-ciphwren-dav ~/.local/bin/ciphwren-dav
+    chmod +x ~/.local/bin/ciphwren-dav
+    ciphwren-dav
+
+It then runs in that terminal and stops when you close it; to keep it running, use [Autostart](#linux-systemd).
+On a system without a desktop, add the account with the [CLI](#cli) instead of the management page.
+
+## macOS
+
+Download `mac-arm64-ciphwren-dav.zip` (Apple silicon: M1 or later), unpack it and drag `ciphwren-dav.app` to
+Applications. The app has no window: starting it opens the management page in your browser the first time.
+
+The app isn't signed by Apple, so macOS refuses to open it the first time. Open it once, close the warning, then go to
+System Settings → Privacy & Security, click "Open Anyway" next to ciphwren-dav and confirm. After that it opens
+normally.
+
+The zip also holds the plain `ciphwren-dav` program, for running it from a terminal (see [CLI](#cli)).
+
+## Windows
+
+Download `ciphwren-dav.exe` and put it somewhere it can stay, e.g. a `Ciphwren` folder in your user folder.
+Double-click it to start. It has no window: the first time it opens the management page in your browser, later
+open http://localhost:37358/ yourself.
+
+The program isn't signed, so Windows may show "Windows protected your PC" the first time: click "More info", then
+"Run anyway".
 
 ## Common environment variables
 
@@ -119,8 +165,10 @@ Settings → Calendar → Sync.
 
 ### Linux (systemd)
 
-Copy [`examples/systemd-user/ciphwren-dav.service`](examples/systemd-user/ciphwren-dav.service) to
-`~/.config/systemd/user/` (fix the `ExecStart` path if the program isn't `/usr/bin/ciphwren-dav`), then:
+The [installer](#linux) sets this up already. Without it, copy
+[`examples/systemd-user/ciphwren-dav.service`](examples/systemd-user/ciphwren-dav.service) to
+`~/.config/systemd/user/`, then run the command below. It starts `~/.local/bin/ciphwren-dav`, where the
+[Linux steps](#linux) put it; if yours is elsewhere, change the `ExecStart` path first.
 
     systemctl --user enable --now ciphwren-dav
 
@@ -171,8 +219,9 @@ checkout of this repository, with Python 3.10 or newer:
 
 ## CLI
 
-On Linux and macOS, make the downloaded program executable first, e.g.
-`mv linux-amd64-ciphwren-dav ciphwren-dav && chmod +x ciphwren-dav`.
+On Linux, use the program from the [Linux steps](#linux) (`ciphwren-dav` instead of `./ciphwren-dav` below). On
+macOS, use the `ciphwren-dav` program from the zip, not the app: `chmod +x ciphwren-dav` first. On Windows, run
+`ciphwren-dav.exe` in a Command Prompt; it prints nothing there (see [Debugging](#debugging)).
 
 Add an account:
 

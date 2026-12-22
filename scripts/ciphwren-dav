@@ -9,7 +9,8 @@ from ciphwren_dav import radicale_main
 
 from ciphwren_dav.manage import Manager
 from ciphwren_dav.config import (DATA_DIR, DEFAULT_SERVER_URL, HOSTED_SERVER_URL, SERVER_HOSTS,
-                                  HTPASSWD_FILE, SSL_KEY_FILE, SSL_CERT_FILE, env)
+                                  HTPASSWD_FILE, SSL_KEY_FILE, SSL_CERT_FILE, LISTEN_ADDRESS, LISTEN_PORT,
+                                  env)
 from ciphwren_dav.mac_helpers import has_ssl
 
 logger = logging.getLogger('ciphwren-dav')
@@ -127,8 +128,7 @@ if not os.path.exists(DATA_DIR):
     # Attempt to run the default web browser
     import webbrowser
     scheme = 'https' if has_ssl() else 'http'
-    url = 'localhost:37358'  # Not good to have it hardcoded, but will work for most people
-    admin_interface = '{}://{}'.format(scheme, url)
+    admin_interface = '{}://{}:{}/'.format(scheme, LISTEN_ADDRESS, LISTEN_PORT)
     try:
         webbrowser.open(admin_interface)
     except Exception as e:
