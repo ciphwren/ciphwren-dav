@@ -124,16 +124,6 @@ class TestCalDAV(unittest.TestCase):
                 )
                 self.assertEqual(proc.stdout.strip(), expected)
 
-    def test_add_legacy_needs_a_server_url(self):
-        # The hosted server is an Etebase one, so it isn't the default of EteSync 1.0 accounts
-        with tempfile.TemporaryDirectory() as data_dir:
-            proc = self._manage(
-                data_dir, "add", self.username, "--legacy", "--login-password", "x", "--encryption-password", "y"
-            )
-            self.assertNotEqual(proc.returncode, 0)
-            self.assertIn("--server-url or the CIPHWREN_URL", proc.stdout + proc.stderr)
-            self.assertEqual(self._manage(data_dir, "list").stdout.split(), [])
-
     def test_add_with_server_url_option(self):
         with tempfile.TemporaryDirectory() as data_dir:
             proc = self._manage(data_dir, "add", self.username, "--password", self.password, "--server-url", SERVER_URL)

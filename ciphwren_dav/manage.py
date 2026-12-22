@@ -12,20 +12,16 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 
-import hashlib
 import os
 import random
 import string
-import time
 
 import etebase as Etebase
-import etesync as api
 
 from ciphwren_dav.config import (
     CREDS_FILE,
     DATA_DIR,
     HTPASSWD_FILE,
-    LEGACY_CONFIG_DIR,
 )
 
 from . import local_cache
@@ -67,13 +63,7 @@ class Htpasswd:
 class Manager:
     def __init__(self, config_dir=DATA_DIR, htpasswd_file=HTPASSWD_FILE, creds_file=CREDS_FILE):
         if not os.path.exists(config_dir):
-            # If the old dir still exists and the new one doesn't, mv the location
-            if os.path.exists(LEGACY_CONFIG_DIR):
-                import shutil
-
-                shutil.move(LEGACY_CONFIG_DIR, DATA_DIR)
-            else:
-                os.makedirs(config_dir, mode=0o700)
+            os.makedirs(config_dir, mode=0o700)
 
         self.htpasswd = Htpasswd(htpasswd_file)
         self.creds = Credentials(creds_file)
@@ -100,74 +90,7 @@ class Manager:
         etebase = Etebase.Account.login(client, username, password)
         etebase.logout()
 
-    def refresh_token(self, username, login_password):
-        server_url = self.creds.get_server_url(username)
-        stored_session = self.creds.get_etebase(username)
-        if stored_session is not None:
-            etebase = local_cache.Etebase(username, stored_session, server_url).etebase
-            etebase.fetch_token()
-            self.creds.set_etebase(username, etebase.save(None), server_url)
-        else:
-            _, cipher_key = self.creds.get(username)
-            if cipher_key is None:
-                raise RuntimeError("User not found in ciphwren-dav")
-            auth_token = api.Authenticator(server_url).get_auth_token(username, login_password)
-            self.creds.set(username, auth_token, cipher_key, server_url)
-
-        self.creds.save()
-
-    def add(self, username, login_password, encryption_password, remote_url):
-        exists = self.validate_username(username)
-        if exists:
-            raise RuntimeError("User already exists. Delete first if you'd like to override settings.")
-
-        print("Fetching auth token")
-        auth_token = api.Authenticator(remote_url).get_auth_token(username, login_password)
-
-        print("Deriving password")
-        etesync = api.EteSync(username, auth_token, remote=remote_url, db_path=":memory:")
-        cipher_key = etesync.derive_key(encryption_password)
-
-        print("Saving config")
-        generated_password = self._generate_pasword()
-        self.htpasswd.set(username, generated_password)
-        self.creds.set(username, auth_token, cipher_key, remote_url)
-        self.htpasswd.save()
-        self.creds.save()
-
-        print("Initializing account")
-        try:
-            with etesync_for_user(username) as (etesync, _):
-                etesync.get_or_create_user_info(force_fetch=True)
-                etesync.sync_journal_list()
-                if not list(etesync.list()):
-                    collection_info = {"displayName": "My Calendar", "description": ""}
-                    collection_name = hashlib.sha256(str(time.time()).encode()).hexdigest()
-                    inst = api.Calendar.create(etesync, collection_name, collection_info)
-                    inst.save()
-
-                    collection_info = {"displayName": "My Tasks", "description": ""}
-                    collection_name = hashlib.sha256(str(time.time()).encode()).hexdigest()
-                    inst = api.TaskList.create(etesync, collection_name, collection_info)
-                    inst.save()
-
-                    collection_info = {"displayName": "My Contacts", "description": ""}
-                    collection_name = hashlib.sha256(str(time.time()).encode()).hexdigest()
-                    inst = api.AddressBook.create(etesync, collection_name, collection_info)
-                    inst.save()
-
-                    etesync.sync_journal_list()
-        except Exception as e:
-            # Remove the username on error
-            self.htpasswd.delete(username)
-            self.creds.delete(username)
-            self.htpasswd.save()
-            self.creds.save()
-            raise e
-
-        return self.get(username)
-
-    def add_etebase(self, username, password, remote_url):
+    def add(self, username, password, remote_url):
         exists = self.validate_username(username)
         if exists:
             raise RuntimeError("User already exists. Delete first if you'd like to override settings.")
@@ -221,18 +144,7 @@ class Manager:
 
         try:
             with etesync_for_user(username) as (etesync, _):
-                if hasattr(etesync, "clear_user"):
-                    etesync.clear_user()
-                else:
-                    # Legacy etesync, do manually:
-                    user = etesync.user
-                    for col in user.journals:
-                        for item in col.entries:
-                            item.delete_instance()
-                        col.delete_instance()
-                    user.user_info.delete_instance()
-                    user.delete()
-                    user = None
+                etesync.clear_user()
         except Exception as e:
             print("Failed removing user cache", e)
 

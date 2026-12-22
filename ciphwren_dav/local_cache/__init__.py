@@ -78,14 +78,12 @@ class Etebase:
 
         self._set_db(database)
 
-    def _init_db_tables(self, database, additional_tables=None):
+    def _init_db_tables(self, database):
         CURRENT_DB_VERSION = 1
 
         database.create_tables(
             [models.Config, models.User, models.CollectionEntity, models.ItemEntity, models.HrefMapper], safe=True
         )
-        if additional_tables:
-            database.create_tables(additional_tables, safe=True)
 
         default_db_version = CURRENT_DB_VERSION
         config, created = models.Config.get_or_create(defaults={"db_version": default_db_version})

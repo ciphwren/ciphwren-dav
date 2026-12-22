@@ -186,15 +186,12 @@ Then run the server:
 
     ./ciphwren-dav
 
-For a legacy EteSync 1.0 server, also pass `--legacy`.
-
 ## Self-hosting
 
 By default accounts are added on the Ciphwren server, `https://api.ciphwren.com/`. If you run your own
 Etebase server, give its URL when adding your account: `--server-url`, or the "Server URL" field under
 "Advanced settings" on the management page. You can also change the default with the `CIPHWREN_URL`
-environment variable. Legacy EteSync 1.0 accounts (`--legacy`) always need the server URL, with
-`--server-url` or `CIPHWREN_URL`.
+environment variable.
 
 See the [FAQ](https://www.ciphwren.com/faq) and [self-hosting](https://www.ciphwren.com/self-host) pages
 of the Ciphwren website for more.
