@@ -14,7 +14,7 @@ recursive-include tests *.py
 global-exclude *.py[cod]
 
 # Exclude stuff for local development
-exclude .dockerignore .flake8 mypy.ini Dockerfile icon.svg setenv .names-allow
+exclude .dockerignore .flake8 mypy.ini Dockerfile icon.svg setenv .names-allow get.sh get.ps1
 recursive-exclude scripts *
 
 # Do not include configuration examples to the sdist.

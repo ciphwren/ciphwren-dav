@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+* One-line installers: `get.sh` for Linux and macOS, `get.ps1` for Windows. They install or update the program,
+  start it now and at every login, and remove it again. Releases now include `SHA256SUMS`, which they check.
+* The first start opens the management page on the configured address and port (it was always `localhost:37358`).
+* The README explains how to start the downloaded program on Linux, macOS and Windows.
+
 ## Version 0.38.1
 * The management page uses the Ciphwren colors and logo, with a dark mode that follows your system.
 * The management page shows the right server address when the listen address or port is changed.
