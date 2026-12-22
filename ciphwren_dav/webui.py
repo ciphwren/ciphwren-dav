@@ -30,6 +30,7 @@ from ciphwren_dav.config import (
     DEFAULT_SERVER_URL,
     FAQ_URL,
     LISTEN_ADDRESS,
+    LISTEN_PORT,
     SIGNUP_URL,
     SOURCE_CODE_URL,
     WEBSITE_URL,
@@ -121,7 +122,9 @@ def account_list():
     remove_user_form = UsernameForm(request.form)
     username = session["username"]
     password = manager.get(username)
-    server_url_example = "{}://localhost:37358/{}/".format("https" if has_ssl() else "http", username)
+    server_url_example = "{}://{}:{}/{}/".format(
+        "https" if has_ssl() else "http", LISTEN_ADDRESS, LISTEN_PORT, username
+    )
     return render_template(
         "index.html",
         username=username,
