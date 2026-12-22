@@ -4,7 +4,7 @@
 #
 #   irm https://raw.githubusercontent.com/ciphwren/ciphwren-dav/master/get.ps1 | iex
 #
-# Options, set before that line in the same window:
+# Options, set before that line in the same window (they apply to that one run):
 #   $env:VERSION = "0.38.1"     a given version
 #   $env:FORCE = "1"            install it again even when it's that version already
 #   $env:SERVICE = "no"         don't start it at login (nor now): start it from the Start menu
@@ -22,6 +22,14 @@ function Install-CiphwrenDav {
     $ProgressPreference = 'SilentlyContinue'
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
+    # The options are for this run only: $env: variables last as long as the window, and a later plain run
+    # mustn't uninstall again or stay on a version
+    $uninstallIt = $env:UNINSTALL -eq '1'
+    $force = $env:FORCE -eq '1'
+    $noAutostart = $env:SERVICE -eq 'no'
+    $version = $env:VERSION
+    Remove-Item Env:UNINSTALL, Env:FORCE, Env:SERVICE, Env:VERSION -ErrorAction SilentlyContinue
+
     $releases = if ($env:RELEASES) { $env:RELEASES.TrimEnd('/') } else { 'https://github.com/ciphwren/ciphwren-dav/releases' }
     $dir = Join-Path $env:LOCALAPPDATA 'Programs\Ciphwren DAV'
     $exe = Join-Path $dir 'ciphwren-dav.exe'
@@ -31,7 +39,7 @@ function Install-CiphwrenDav {
     $url = 'http://localhost:37358/'
     $dataDir = if ($env:CIPHWREN_DATA_DIR) { $env:CIPHWREN_DATA_DIR } else { Join-Path $env:LOCALAPPDATA 'ciphwren\ciphwren-dav' }
 
-    if ($env:UNINSTALL -eq '1') {
+    if ($uninstallIt) {
         Stop-CiphwrenDav $exe
         foreach ($file in @($startup, $startMenu)) {
             if (Test-Path -LiteralPath $file) {
@@ -53,7 +61,6 @@ function Install-CiphwrenDav {
         throw "There's no Ciphwren DAV program for 32-bit Windows"
     }
 
-    $version = $env:VERSION
     if (-not $version) {
         # The latest release's page redirects to its tag (this needs no API, which has rate limits)
         $request = [Net.WebRequest]::Create("$releases/latest")
@@ -75,7 +82,7 @@ function Install-CiphwrenDav {
         throw "`"$version`" isn't a version"
     }
 
-    if ((Test-Path -LiteralPath $exe) -and (Test-Path -LiteralPath $versionFile) -and $env:FORCE -ne '1' -and
+    if ((Test-Path -LiteralPath $exe) -and (Test-Path -LiteralPath $versionFile) -and -not $force -and
         (Get-Content -LiteralPath $versionFile -TotalCount 1) -eq $version) {
         Write-Host "Ciphwren DAV $version is installed already (`$env:FORCE = `"1`" installs it again)"
         return
@@ -122,7 +129,7 @@ function Install-CiphwrenDav {
     }
 
     New-Shortcut $startMenu $exe $dir
-    if ($env:SERVICE -eq 'no') {
+    if ($noAutostart) {
         if (Test-Path -LiteralPath $startup) {
             Remove-Item -LiteralPath $startup -Force
         }

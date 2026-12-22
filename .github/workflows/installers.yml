@@ -98,6 +98,7 @@ jobs:
         run: |
           $env:UNINSTALL = '1'
           Get-Content -Raw get.ps1 | Invoke-Expression
+          if ($env:UNINSTALL) { throw 'UNINSTALL left set for the next run' }
           Start-Sleep -Seconds 3
           $listening = $true
           try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 http://localhost:37358/.web/login/ | Out-Null } catch { $listening = $false }

@@ -78,7 +78,8 @@ For Apple silicon (M1 or later). In Terminal, the same line as on Linux:
     curl -fsSL https://raw.githubusercontent.com/ciphwren/ciphwren-dav/master/get.sh | sh
 
 It installs `ciphwren-dav.app` in your Applications folder (in your home folder) and the program as
-`~/.local/bin/ciphwren-dav`, and starts it as a launchd agent, so it also runs after every login. Updating,
+`~/.local/bin/ciphwren-dav`, and starts it as a launchd agent, so it also runs after every login: you don't need to
+open the app (it's for installs with `SERVICE=no`). Updating,
 removing it and the options work as on [Linux](#linux); your accounts are in
 `~/Library/Application Support/ciphwren-dav`.
 
