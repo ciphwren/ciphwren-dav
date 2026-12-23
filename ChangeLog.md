@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## Version 0.39.0
 * One-line installers: `get.sh` for Linux and macOS, `get.ps1` for Windows. They install or update the program,
   start it now and at every login, and remove it again. Releases now include `SHA256SUMS`, which they check.
 * Releases record where each file was built (a GitHub attestation): check a download with
