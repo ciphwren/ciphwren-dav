@@ -111,7 +111,7 @@ PC" the first time: click "More info", then "Run anyway".
 
 ## Checking a download
 
-Each release (from 0.38.2 on) records that its files were built by this repository's GitHub Actions. With the
+Each release after 0.38.1 records that its files were built by this repository's GitHub Actions. With the
 [GitHub CLI](https://cli.github.com/), check a downloaded file with:
 
     gh attestation verify linux-amd64-ciphwren-dav -R ciphwren/ciphwren-dav
