@@ -109,6 +109,13 @@ user folder, and double-click it. It has no window: the first time it opens the 
 later open http://localhost:37358/ yourself. The program isn't signed, so Windows may show "Windows protected your
 PC" the first time: click "More info", then "Run anyway".
 
+## Checking a download
+
+Each release (from 0.38.2 on) records that its files were built by this repository's GitHub Actions. With the
+[GitHub CLI](https://cli.github.com/), check a downloaded file with:
+
+    gh attestation verify linux-amd64-ciphwren-dav -R ciphwren/ciphwren-dav
+
 ## Common environment variables
 
 (Before the rename they were named `ETESYNC_…`, which are still read when the `CIPHWREN_…` one isn't set.)
