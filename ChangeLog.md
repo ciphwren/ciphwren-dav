@@ -3,6 +3,8 @@
 ## Unreleased
 * One-line installers: `get.sh` for Linux and macOS, `get.ps1` for Windows. They install or update the program,
   start it now and at every login, and remove it again. Releases now include `SHA256SUMS`, which they check.
+* Releases record where each file was built (a GitHub attestation): check a download with
+  `gh attestation verify FILE -R ciphwren/ciphwren-dav`.
 * The first start opens the management page on the configured address and port (it was always `localhost:37358`).
 * The README explains how to start the downloaded program on Linux, macOS and Windows.
 
