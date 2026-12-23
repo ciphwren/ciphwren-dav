@@ -7,6 +7,8 @@
   `gh attestation verify FILE -R ciphwren/ciphwren-dav`.
 * The first start opens the management page on the configured address and port (it was always `localhost:37358`).
 * The README explains how to start the downloaded program on Linux, macOS and Windows.
+* The example systemd service (`examples/systemd-user/`) now starts `~/.local/bin/ciphwren-dav`, where the
+  installer puts it (it was `/usr/bin/ciphwren-dav`).
 
 ## Version 0.38.1
 * The management page uses the Ciphwren colors and logo, with a dark mode that follows your system.
