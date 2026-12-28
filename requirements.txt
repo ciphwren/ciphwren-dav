@@ -46,7 +46,7 @@ msgpack==1.2.4
     #   ciphwren-etebase
 passlib==1.9.6
     # via radicale
-peewee==4.5.3
+peewee==4.5.4
     # via ciphwren-dav (setup.py)
 pycparser==3.11 ; python_full_version < '3.11' and implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
     # via cffi
