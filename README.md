@@ -230,7 +230,7 @@ To update, build the image again (as above), remove the container and run it aga
 ## Python virtual environment (Linux, BSD and macOS)
 
 Ciphwren DAV isn't on PyPI (the `etesync-dav` package there is the original project). Install it from a
-checkout of this repository, with Python 3.10 or newer:
+checkout of this repository, with Python 3.11 or newer:
 
     git clone https://github.com/ciphwren/ciphwren-dav.git
     cd ciphwren-dav
