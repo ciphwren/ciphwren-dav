@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+* Requires Python 3.11 or newer: Python 3.10 reached end of life.
+
 ## Version 0.39.0
 * One-line installers: `get.sh` for Linux and macOS, `get.ps1` for Windows. They install or update the program,
   start it now and at every login, and remove it again. Releases now include `SHA256SUMS`, which they check.
